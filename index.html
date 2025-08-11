@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حساب الشراكة المتقدم</title>
+    
+    <!-- مكتبة jsPDF لتصدير PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Amiri:wght@400;700&family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;600;700&family=Almarai:wght@300;400;700&family=Markazi+Text:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Scheherazade+New:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .backup-status {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .backup-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .backup-inactive {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .logo-container {
+            margin-bottom: 15px;
+        }
+        
+        .logo {
+            max-width: 100px;
+            height: auto;
+            border-radius: 10px;
+        }
+        
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .datetime {
+            color: #4a5568;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #4a5568;
+            min-width: 120px;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .section h3 {
+            color: #2d3748;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(237, 137, 54, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 101, 101, 0.4);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        tr:hover {
+            background: #f8fafc;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 4px solid #667eea;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+        
+        .summary-card h4 {
+            color: #2d3748;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .summary-card .amount {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .amount.positive {
+            color: #48bb78;
+        }
+        
+        .amount.negative {
+            color: #f56565;
+        }
+        
+        .amount.neutral {
+            color: #4299e1;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.3rem;
+        }
+        
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #f56565;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .alert-success {
+            background-color: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+        
+        .alert-danger {
+            background-color: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+        
+        .alert-warning {
+            background-color: #feebc8;
+            color: #744210;
+            border: 1px solid #f6ad55;
+        }
+        
+        .alert-info {
+            background-color: #bee3f8;
+            color: #2a4365;
+            border: 1px solid #90cdf4;
+        }
+        
+        .toggle-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .toggle-btn:hover {
+            background: #3182ce;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .search-container {
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .report-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border-radius: 8px;
+            color: #4a5568;
+            font-size: 1.1rem;
+        }
+        
+        .notifications-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1001;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: none;
+        }
+        
+        .notification-item {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+        
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .notification-message {
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+        
+        .notification-time {
+            font-size: 0.8rem;
+            color: #a0aec0;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #f56565;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .notifications-btn {
+            position: relative;
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin: 5px;
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .comparison-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .comparison-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .comparison-change {
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .change-positive {
+            color: #48bb78;
+        }
+        
+        .change-negative {
+            color: #f56565;
+        }
+        
+        .change-neutral {
+            color: #4a5568;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .printable, .printable * {
+                visibility: visible;
+            }
+            .printable {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        .settings-section {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .password-protected {
+            display: none;
+        }
+        
+        .login-form {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+        
+        .datalist-container {
+            position: relative;
+        }
+        
+        .suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+        }
+        
+        .suggestion-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f7fafc;
+        }
+        
+        .suggestion-item:hover {
+            background: #f8fafc;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        .backup-progress {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .backup-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .smart-insights {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .insight-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        .insight-icon {
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
+        
+        .insight-text {
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .nav-tab {
+                margin-bottom: 5px;
+            }
+            
+            .notifications-panel {
+                width: 280px;
+                left: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen" class="login-form" style="display: none;">
+        <h2 style="text-align: center; margin-bottom: 30px; color: #2d3748;">تسجيل الدخول</h2>
+        <div class="form-group">
+            <label>كلمة المرور:</label>
+            <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 20px;" onclick="login()">دخول</button>
+        <div id="loginError" style="display: none; color: #f56565; text-align: center; margin-top: 15px;"></div>
+    </div>
+
+    <!-- لوحة الإشعارات -->
+    <div id="notificationsPanel" class="notifications-panel">
+        <div style="padding: 15px; border-bottom: 2px solid #e2e8f0; background: #f8fafc; border-radius: 12px 12px 0 0;">
+            <h4 style="margin: 0; color: #2d3748;">الإشعارات الذكية</h4>
+        </div>
+        <div id="notificationsList"></div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div id="mainContent" class="container">
+        <!-- الترويسة -->
+        <div class="header">
+            <div id="backupStatus" class="backup-status backup-inactive">
+                النسخ الاحتياطي: غير مفعل
+            </div>
+            <button class="notifications-btn" onclick="toggleNotifications()">
+                🔔 الإشعارات
+                <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+            </button>
+            <div class="logo-container">
+                <img id="logoImage" class="logo" style="display: none;" alt="شعار الشركة">
+            </div>
+            <h1>نظام حساب الشراكة المتقدم</h1>
+            <div class="datetime" id="currentDateTime"></div>
+        </div>
+
+        <!-- التبويبات -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('data-entry')">إدخال البيانات</button>
+            <button class="nav-tab" onclick="showTab('account-summary')">تصفية الحساب</button>
+            <button class="nav-tab" onclick="showTab('reports')">التقارير</button>
+            <button class="nav-tab" onclick="showTab('analytics')">التحليلات والرسوم</button>
+            <button class="nav-tab" onclick="showTab('comparison')">المقارنات</button>
+            <button class="nav-tab" onclick="showTab('settings')">الإعدادات</button>
+        </div>
+
+        <!-- تبويب إدخال البيانات -->
+        <div id="data-entry" class="tab-content active">
+            <!-- الرؤى الذكية -->
+            <div id="smartInsights" class="smart-insights" style="display: none;">
+                <h3 style="margin-bottom: 15px;">💡 رؤى ذكية</h3>
+                <div id="insightsList"></div>
+            </div>
+
+            <button class="toggle-btn" onclick="toggleSection('dataEntryForm')">إظهار/إخفاء نموذج الإدخال</button>
+            
+            <div id="dataEntryForm">
+                <div class="section">
+                    <h3>بيانات يحيى</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>قبض يحيى:</label>
+                            <input type="number" id="yahyaReceived" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>قبض يحيى من:</label>
+                            <div class="datalist-container">
+                                <input type="text" id="yahyaReceivedFrom" placeholder="اختر أو أضف اسم العمارة">
+                                <div class="suggestions" id="yahyaReceivedFromSuggestions"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>دفع يحيى للعمال:</label>
+                            <input type="number" id="yahyaPaidWorkers" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>دفع يحيى صرفة:</label>
+                            <input type="number" id="yahyaExpenses" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>المسلم مع صدام من يحيى:</label>
+                            <input type="number" id="yahyaToSaddam" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>بيانات صدام</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>قبض صدام:</label>
+                            <input type="number" id="saddamReceived" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>قبض صدام من:</label>
+                            <div class="datalist-container">
+                                <input type="text" id="saddamReceivedFrom" placeholder="اختر أو أضف اسم العمارة">
+                                <div class="suggestions" id="saddamReceivedFromSuggestions"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>دفع صدام للعمال:</label>
+                            <input type="number" id="saddamPaidWorkers" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>دفع صدام صرفة:</label>
+                            <input type="number" id="saddamExpenses" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>المسلم مع يحيى من صدام:</label>
+                            <input type="number" id="saddamToYahya" step="0.01" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>معلومات إضافية</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>التاريخ:</label>
+                            <input type="date" id="entryDate">
+                        </div>
+                        <div class="form-group">
+                            <label>اليوم:</label>
+                            <input type="text" id="dayName" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>الأولوية:</label>
+                            <select id="entryPriority">
+                                <option value="normal">عادي</option>
+                                <option value="high">مهم</option>
+                                <option value="urgent">عاجل</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>البيان أو الملاحظة (اختياري):</label>
+                            <textarea id="notes" rows="3" placeholder="أدخل أي ملاحظات إضافية..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-success" onclick="addEntry()">إضافة</button>
+                    <button class="btn btn-warning" onclick="updateEntry()" id="updateBtn" style="display: none;">تعديل</button>
+                    <button class="btn btn-danger" onclick="deleteEntry()" id="deleteBtn" style="display: none;">حذف</button>
+                    <button class="btn btn-info" onclick="clearForm()">مسح النموذج</button>
+                </div>
+            </div>
+
+            <button class="toggle-btn" onclick="toggleSection('dataTable')" style="margin-top: 30px;">إظهار/إخفاء جدول البيانات</button>
+            
+            <div id="dataTable">
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="البحث في البيانات..." onkeyup="searchData()">
+                </div>
+                
+                <div class="table-container">
+                    <table id="entriesTable">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>اليوم</th>
+                                <th>الأولوية</th>
+                                <th>قبض يحيى</th>
+                                <th>من</th>
+                                <th>دفع يحيى للعمال</th>
+                                <th>دفع يحيى صرفة</th>
+                                <th>المسلم مع صدام من يحيى</th>
+                                <th>قبض صدام</th>
+                                <th>من</th>
+                                <th>دفع صدام للعمال</th>
+                                <th>دفع صدام صرفة</th>
+                                <th>المسلم مع يحيى من صدام</th>
+                                <th>الملاحظات</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="entriesTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب تصفية الحساب -->
+        <div id="account-summary" class="tab-content">
+            <button class="toggle-btn" onclick="toggleSection('summaryCards')">إظهار/إخفاء ملخص الحسابات</button>
+            
+            <div id="summaryCards" class="summary-cards">
+                <div class="summary-card">
+                    <h4>الباقي مع يحيى</h4>
+                    <div class="amount neutral" id="yahyaBalance">0</div>
+                    <small>قبض يحيى - دفع يحيى للعمال - دفع يحيى صرفة</small>
+                </div>
+                <div class="summary-card">
+                    <h4>الباقي مع صدام</h4>
+                    <div class="amount neutral" id="saddamBalance">0</div>
+                    <small>قبض صدام - دفع صدام للعمال - دفع صدام صرفة</small>
+                </div>
+                <div class="summary-card">
+                    <h4>الكل</h4>
+                    <div class="amount neutral" id="totalBalance">0</div>
+                    <small>الباقي مع يحيى + الباقي مع صدام</small>
+                </div>
+            </div>
+
+            <button class="toggle-btn" onclick="toggleSection('partnersShares')" style="margin-top: 30px;">إظهار/إخفاء نصيب الشركاء</button>
+            
+            <div id="partnersShares" class="summary-cards" style="margin-top: 20px;">
+                <div class="summary-card">
+                    <h4>نصيب يحيى</h4>
+                    <div class="amount" id="yahyaShare">0</div>
+                    <div id="yahyaShareStatus" style="font-weight: 600; margin-top: 10px;"></div>
+                    <small>نصف الكل - الباقي مع يحيى - المسلم مع يحيى من صدام + المسلم مع صدام من يحيى</small>
+                </div>
+                <div class="summary-card">
+                    <h4>نصيب صدام</h4>
+                    <div class="amount" id="saddamShare">0</div>
+                    <div id="saddamShareStatus" style="font-weight: 600; margin-top: 10px;"></div>
+                    <small>نصف الكل - الباقي مع صدام - المسلم مع صدام من يحيى + المسلم مع يحيى من صدام</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب التقارير -->
+        <div id="reports" class="tab-content">
+            <div class="report-filters">
+                <div class="form-group">
+                    <label>نوع التقرير:</label>
+                    <select id="reportType" onchange="updateDateFilters()">
+                        <option value="all">الكل</option>
+                        <option value="weekly">أسبوعي</option>
+                        <option value="monthly">شهري</option>
+                        <option value="yearly">سنوي</option>
+                        <option value="custom">بين تاريخين</option>
+                    </select>
+                </div>
+                <div class="form-group" id="weekFilter" style="display: none;">
+                    <label>الأسبوع:</label>
+                    <input type="week" id="weekInput">
+                </div>
+                <div class="form-group" id="monthFilter" style="display: none;">
+                    <label>الشهر:</label>
+                    <input type="month" id="monthInput">
+                </div>
+                <div class="form-group" id="yearFilter" style="display: none;">
+                    <label>السنة:</label>
+                    <input type="number" id="yearInput" min="2020" max="2030">
+                </div>
+                <div class="form-group" id="fromDateFilter" style="display: none;">
+                    <label>من تاريخ:</label>
+                    <input type="date" id="fromDate">
+                </div>
+                <div class="form-group" id="toDateFilter" style="display: none;">
+                    <label>إلى تاريخ:</label>
+                    <input type="date" id="toDate">
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 30px;">
+                <button class="btn btn-primary" onclick="generateReport()">إنشاء التقرير</button>
+                <button class="btn btn-success" onclick="exportToPDF()">تصدير PDF</button>
+                <button class="btn btn-info" onclick="takeScreenshot()">لقطة الشاشة</button>
+                <button class="btn btn-warning" onclick="printReport()">طباعة</button>
+            </div>
+
+            <button class="toggle-btn" onclick="toggleSection('reportContent')">إظهار/إخفاء محتوى التقرير</button>
+            
+            <div id="reportContent" class="printable">
+                <div id="reportHeader" style="text-align: center; margin-bottom: 30px;">
+                    <img id="reportLogo" class="logo" style="display: none; margin-bottom: 15px;" alt="شعار الشركة">
+                    <h2 style="color: #2d3748; margin-bottom: 10px;">تقرير حساب الشراكة</h2>
+                    <p id="reportPeriod" style="color: #4a5568; font-size: 1.1rem;"></p>
+                    <p style="color: #4a5568;">تاريخ التقرير: <span id="reportDate"></span></p>
+                </div>
+
+                <div class="table-container">
+                    <table id="reportTable">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>اليوم</th>
+                                <th>الأولوية</th>
+                                <th>قبض يحيى</th>
+                                <th>من</th>
+                                <th>دفع يحيى للعمال</th>
+                                <th>دفع يحيى صرفة</th>
+                                <th>المسلم مع صدام من يحيى</th>
+                                <th>قبض صدام</th>
+                                <th>من</th>
+                                <th>دفع صدام للعمال</th>
+                                <th>دفع صدام صرفة</th>
+                                <th>المسلم مع يحيى من صدام</th>
+                                <th>الملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="reportSummary" class="summary-cards" style="margin-top: 30px;">
+                    <div class="summary-card">
+                        <h4>إجمالي الباقي مع يحيى</h4>
+                        <div class="amount neutral" id="reportYahyaBalance">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>إجمالي الباقي مع صدام</h4>
+                        <div class="amount neutral" id="reportSaddamBalance">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>إجمالي الكل</h4>
+                        <div class="amount neutral" id="reportTotalBalance">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>نصيب يحيى</h4>
+                        <div class="amount" id="reportYahyaShare">0</div>
+                        <div id="reportYahyaShareStatus" style="font-weight: 600; margin-top: 10px;"></div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>نصيب صدام</h4>
+                        <div class="amount" id="reportSaddamShare">0</div>
+                        <div id="reportSaddamShareStatus" style="font-weight: 600; margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب التحليلات والرسوم -->
+        <div id="analytics" class="tab-content">
+            <div class="chart-container">
+                <h3 style="text-align: center; margin-bottom: 20px;">📊 تحليل الأرباح والخسائر</h3>
+                <div class="chart-wrapper">
+                    الرسوم البيانية متاحة عند إضافة بيانات أكثر
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="text-align: center; margin-bottom: 20px;">📈 تطور الأرصدة الشهرية</h3>
+                <div class="chart-wrapper">
+                    الرسوم البيانية متاحة عند إضافة بيانات أكثر
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="text-align: center; margin-bottom: 20px;">🏢 توزيع الإيرادات حسب العمارات</h3>
+                <div class="chart-wrapper">
+                    الرسوم البيانية متاحة عند إضافة بيانات أكثر
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="text-align: center; margin-bottom: 20px;">⚖️ مقارنة أداء الشركاء</h3>
+                <div class="chart-wrapper">
+                    الرسوم البيانية متاحة عند إضافة بيانات أكثر
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب المقارنات -->
+        <div id="comparison" class="tab-content">
+            <div class="report-filters">
+                <div class="form-group">
+                    <label>الفترة الأولى - من:</label>
+                    <input type="date" id="period1From">
+                </div>
+                <div class="form-group">
+                    <label>الفترة الأولى - إلى:</label>
+                    <input type="date" id="period1To">
+                </div>
+                <div class="form-group">
+                    <label>الفترة الثانية - من:</label>
+                    <input type="date" id="period2From">
+                </div>
+                <div class="form-group">
+                    <label>الفترة الثانية - إلى:</label>
+                    <input type="date" id="period2To">
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 30px;">
+                <button class="btn btn-primary" onclick="generateComparison()">إنشاء المقارنة</button>
+                <button class="btn btn-success" onclick="exportComparisonPDF()">تصدير مقارنة PDF</button>
+            </div>
+
+            <div id="comparisonResults" class="comparison-grid" style="display: none;">
+                <div class="comparison-card">
+                    <div class="comparison-title">إجمالي الإيرادات</div>
+                    <div class="comparison-value neutral" id="revenueComparison">0</div>
+                    <div class="comparison-change" id="revenueChange">لا توجد بيانات</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-title">إجمالي المصروفات</div>
+                    <div class="comparison-value neutral" id="expensesComparison">0</div>
+                    <div class="comparison-change" id="expensesChange">لا توجد بيانات</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-title">صافي الربح</div>
+                    <div class="comparison-value neutral" id="profitComparison">0</div>
+                    <div class="comparison-change" id="profitChange">لا توجد بيانات</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-title">نصيب يحيى</div>
+                    <div class="comparison-value neutral" id="yahyaComparison">0</div>
+                    <div class="comparison-change" id="yahyaChange">لا توجد بيانات</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-title">نصيب صدام</div>
+                    <div class="comparison-value neutral" id="saddamComparison">0</div>
+                    <div class="comparison-change" id="saddamChange">لا توجد بيانات</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-title">عدد المعاملات</div>
+                    <div class="comparison-value neutral" id="transactionsComparison">0</div>
+                    <div class="comparison-change" id="transactionsChange">لا توجد بيانات</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب الإعدادات -->
+        <div id="settings" class="tab-content">
+            <div class="settings-section">
+                <h3>إعدادات الشعار</h3>
+                <div class="form-group">
+                    <label>رفع شعار الشركة:</label>
+                    <input type="file" id="logoUpload" accept="image/*" onchange="uploadLogo()">
+                </div>
+                <button class="btn btn-danger" onclick="removeLogo()">إزالة الشعار</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>إعدادات كلمة المرور</h3>
+                <div class="form-group">
+                    <label>كلمة المرور الجديدة:</label>
+                    <input type="password" id="newPassword" placeholder="اتركها فارغة لإلغاء الحماية">
+                </div>
+                <button class="btn btn-primary" onclick="setPassword()">حفظ كلمة المرور</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>النسخ الاحتياطي التلقائي</h3>
+                <div class="form-group">
+                    <label>تفعيل النسخ الاحتياطي التلقائي:</label>
+                    <select id="autoBackupEnabled" onchange="toggleAutoBackup()">
+                        <option value="false">معطل</option>
+                        <option value="true">مفعل</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>فترة النسخ الاحتياطي (بالدقائق):</label>
+                    <input type="number" id="backupInterval" min="1" max="1440" value="30">
+                </div>
+                <div class="backup-progress">
+                    <div class="backup-progress-bar" id="backupProgressBar"></div>
+                </div>
+                <p id="lastBackupTime" style="margin-top: 10px; color: #4a5568; font-size: 0.9rem;">آخر نسخة احتياطية: لم يتم إنشاء نسخة بعد</p>
+                <button class="btn btn-success" onclick="createManualBackup()">إنشاء نسخة احتياطية الآن</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>إعدادات الإشعارات</h3>
+                <div class="form-group">
+                    <label>تفعيل الإشعارات الذكية:</label>
+                    <select id="smartNotificationsEnabled" onchange="toggleSmartNotifications()">
+                        <option value="true">مفعل</option>
+                        <option value="false">معطل</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>حد التنبيه للمبالغ الكبيرة:</label>
+                    <input type="number" id="largeAmountThreshold" min="1000" value="10000" step="1000">
+                </div>
+                <button class="btn btn-info" onclick="testNotification()">اختبار الإشعارات</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>إدارة البيانات</h3>
+                <button class="btn btn-success" onclick="exportData()">تصدير البيانات</button>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData()">
+                <button class="btn btn-info" onclick="document.getElementById('importFile').click()">استيراد البيانات</button>
+                <button class="btn btn-danger" onclick="clearAllData()">مسح جميع البيانات</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>إعدادات الخط والمظهر</h3>
+                <div class="form-group">
+                    <label>نوع الخط:</label>
+                    <select id="fontFamily" onchange="changeFontFamily()">
+                        <option value="Cairo">Cairo (افتراضي)</option>
+                        <option value="Amiri">Amiri</option>
+                        <option value="Noto Sans Arabic">Noto Sans Arabic</option>
+                        <option value="Tajawal">Tajawal</option>
+                        <option value="Almarai">Almarai</option>
+                        <option value="Markazi Text">Markazi Text</option>
+                        <option value="Reem Kufi">Reem Kufi</option>
+                        <option value="Scheherazade New">Scheherazade New</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>حجم الخط الأساسي:</label>
+                    <select id="fontSize" onchange="changeFontSize()">
+                        <option value="14px">صغير (14px)</option>
+                        <option value="16px" selected>متوسط (16px)</option>
+                        <option value="18px">كبير (18px)</option>
+                        <option value="20px">كبير جداً (20px)</option>
+                        <option value="22px">ضخم (22px)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>سُمك الخط:</label>
+                    <select id="fontWeight" onchange="changeFontWeight()">
+                        <option value="300">رفيع</option>
+                        <option value="400" selected>عادي</option>
+                        <option value="500">متوسط</option>
+                        <option value="600">سميك</option>
+                        <option value="700">سميك جداً</option>
+                    </select>
+                </div>
+                <button class="btn btn-info" onclick="resetFontSettings()">إعادة تعيين الخط الافتراضي</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>إعدادات الخط العربي لملفات PDF</h3>
+                <div class="form-group">
+                    <label>رفع ملف الخط العربي (.ttf):</label>
+                    <input type="file" id="arabicFontUpload" accept=".ttf,.otf" onchange="uploadArabicFont()">
+                    <small style="color: #4a5568; display: block; margin-top: 5px;">
+                        يُنصح برفع خط عربي مثل Cairo أو Amiri لضمان عرض النصوص العربية بشكل صحيح في ملفات PDF
+                    </small>
+                </div>
+                <div id="currentFontInfo" style="margin-top: 15px; padding: 10px; background: #f8fafc; border-radius: 8px; display: none;">
+                    <strong>الخط المحمل حالياً:</strong> <span id="currentFontName">لا يوجد</span>
+                </div>
+                <button class="btn btn-danger" onclick="removeArabicFont()" id="removeFontBtn" style="display: none;">إزالة الخط العربي</button>
+            </div>
+
+            <div class="settings-section">
+                <h3>إعدادات أسماء العمارات</h3>
+                <div class="form-group">
+                    <label>إضافة اسم عمارة جديد:</label>
+                    <input type="text" id="newBuildingName" placeholder="اسم العمارة">
+                </div>
+                <button class="btn btn-success" onclick="addBuildingName()">إضافة</button>
+                <div id="buildingNamesList" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- النوافذ المنبثقة -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('confirmModal')">&times;</span>
+            <h3 id="confirmTitle">تأكيد العملية</h3>
+            <p id="confirmMessage">هل أنت متأكد من هذه العملية؟</p>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-success" id="confirmYes">نعم</button>
+                <button class="btn btn-danger" onclick="closeModal('confirmModal')">لا</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('alertModal')">&times;</span>
+            <h3 id="alertTitle">تنبيه</h3>
+            <div id="alertMessage" class="alert"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="closeModal('alertModal')">موافق</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // متغيرات عامة
+        let entries = JSON.parse(localStorage.getItem('partnershipEntries')) || [];
+        let buildingNames = JSON.parse(localStorage.getItem('buildingNames')) || ['عمارة الأمل', 'عمارة النور', 'عمارة السلام'];
+        let notifications = JSON.parse(localStorage.getItem('notifications')) || [];
+        let currentEditIndex = -1;
+        let isPasswordProtected = localStorage.getItem('isPasswordProtected') === 'true';
+        let appPassword = localStorage.getItem('appPassword') || '';
+        let autoBackupEnabled = localStorage.getItem('autoBackupEnabled') === 'true';
+        let smartNotificationsEnabled = localStorage.getItem('smartNotificationsEnabled') !== 'false';
+        let backupInterval = parseInt(localStorage.getItem('backupInterval')) || 30;
+        let largeAmountThreshold = parseInt(localStorage.getItem('largeAmountThreshold')) || 10000;
+        let autoBackupTimer = null;
+        let arabicFontData = localStorage.getItem('arabicFontData') || null;
+        let arabicFontName = localStorage.getItem('arabicFontName') || null;
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            checkPasswordProtection();
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            setDefaultDate();
+            loadLogo();
+            displayEntries();
+            updateSummary();
+            updateDateFilters();
+            displayBuildingNames();
+            setupAutoComplete();
+            loadSettings();
+            loadFontSettings();
+            loadArabicFontInfo();
+            initializeAutoBackup();
+            updateNotificationBadge();
+            generateSmartInsights();
+            
+            // إضافة مستمع لتغيير التاريخ
+            document.getElementById('entryDate').addEventListener('change', updateDayName);
+            document.getElementById('entryDate').addEventListener('input', updateDayName);
+        });
+
+        // فحص حماية كلمة المرور
+        function checkPasswordProtection() {
+            if (isPasswordProtected && appPassword) {
+                document.getElementById('loginScreen').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'none';
+            } else {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+            }
+        }
+
+        // تسجيل الدخول
+        function login() {
+            const password = document.getElementById('loginPassword').value;
+            if (password === appPassword) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                showAlert('تم تسجيل الدخول بنجاح', 'success');
+            } else {
+                document.getElementById('loginError').textContent = 'كلمة المرور غير صحيحة';
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        // تحديث التاريخ والوقت
+        function updateDateTime() {
+            const now = new Date();
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('currentDateTime').textContent = now.toLocaleDateString('ar-SA', options);
+        }
+
+        // تعيين التاريخ الافتراضي
+        function setDefaultDate() {
+            const today = new Date();
+            const dateString = today.toISOString().split('T')[0];
+            document.getElementById('entryDate').value = dateString;
+            updateDayName();
+        }
+
+        // تحديث اسم اليوم
+        function updateDayName() {
+            const dateInput = document.getElementById('entryDate').value;
+            if (dateInput) {
+                const date = new Date(dateInput + 'T00:00:00');
+                const dayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+                document.getElementById('dayName').value = dayNames[date.getDay()];
+            } else {
+                document.getElementById('dayName').value = '';
+            }
+        }
+
+        // عرض التبويبات
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.nav-tab');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabName === 'account-summary') {
+                updateSummary();
+            }
+        }
+
+        // إظهار/إخفاء الأقسام
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            section.classList.toggle('hidden');
+        }
+
+        // تنسيق الأرقام
+        function formatNumber(num) {
+            if (num === 0 || num === '0' || num === '') return '0';
+            return parseFloat(num).toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // تحليل الرقم
+        function parseNumber(str) {
+            if (!str || str === '') return 0;
+            return parseFloat(str.toString().replace(/,/g, '')) || 0;
+        }
+
+        // إضافة إدخال جديد
+        function addEntry() {
+            if (!validateForm()) return;
+            
+            const entry = {
+                date: document.getElementById('entryDate').value,
+                day: document.getElementById('dayName').value,
+                priority: document.getElementById('entryPriority').value,
+                yahyaReceived: parseNumber(document.getElementById('yahyaReceived').value),
+                yahyaReceivedFrom: document.getElementById('yahyaReceivedFrom').value,
+                yahyaPaidWorkers: parseNumber(document.getElementById('yahyaPaidWorkers').value),
+                yahyaExpenses: parseNumber(document.getElementById('yahyaExpenses').value),
+                yahyaToSaddam: parseNumber(document.getElementById('yahyaToSaddam').value),
+                saddamReceived: parseNumber(document.getElementById('saddamReceived').value),
+                saddamReceivedFrom: document.getElementById('saddamReceivedFrom').value,
+                saddamPaidWorkers: parseNumber(document.getElementById('saddamPaidWorkers').value),
+                saddamExpenses: parseNumber(document.getElementById('saddamExpenses').value),
+                saddamToYahya: parseNumber(document.getElementById('saddamToYahya').value),
+                notes: document.getElementById('notes').value,
+                timestamp: new Date().toISOString()
+            };
+
+            entries.push(entry);
+            
+            // إضافة أسماء العمارات الجديدة
+            if (entry.yahyaReceivedFrom && !buildingNames.includes(entry.yahyaReceivedFrom)) {
+                buildingNames.push(entry.yahyaReceivedFrom);
+            }
+            if (entry.saddamReceivedFrom && !buildingNames.includes(entry.saddamReceivedFrom)) {
+                buildingNames.push(entry.saddamReceivedFrom);
+            }
+            
+            saveData();
+            displayEntries();
+            updateSummary();
+            clearForm();
+            showAlert('تم إضافة البيانات بنجاح', 'success');
+            
+            // فحص الإشعارات الذكية
+            checkSmartNotifications(entry);
+            generateSmartInsights();
+        }
+
+        // التحقق من صحة النموذج
+        function validateForm() {
+            const date = document.getElementById('entryDate').value;
+            if (!date) {
+                showAlert('يرجى تحديد التاريخ', 'danger');
+                return false;
+            }
+            return true;
+        }
+
+        // تحديث إدخال
+        function updateEntry() {
+            if (currentEditIndex === -1) return;
+            if (!validateForm()) return;
+            
+            confirmAction('تحديث البيانات', 'هل أنت متأكد من تحديث هذه البيانات؟', function() {
+                const entry = {
+                    date: document.getElementById('entryDate').value,
+                    day: document.getElementById('dayName').value,
+                    priority: document.getElementById('entryPriority').value,
+                    yahyaReceived: parseNumber(document.getElementById('yahyaReceived').value),
+                    yahyaReceivedFrom: document.getElementById('yahyaReceivedFrom').value,
+                    yahyaPaidWorkers: parseNumber(document.getElementById('yahyaPaidWorkers').value),
+                    yahyaExpenses: parseNumber(document.getElementById('yahyaExpenses').value),
+                    yahyaToSaddam: parseNumber(document.getElementById('yahyaToSaddam').value),
+                    saddamReceived: parseNumber(document.getElementById('saddamReceived').value),
+                    saddamReceivedFrom: document.getElementById('saddamReceivedFrom').value,
+                    saddamPaidWorkers: parseNumber(document.getElementById('saddamPaidWorkers').value),
+                    saddamExpenses: parseNumber(document.getElementById('saddamExpenses').value),
+                    saddamToYahya: parseNumber(document.getElementById('saddamToYahya').value),
+                    notes: document.getElementById('notes').value,
+                    timestamp: entries[currentEditIndex].timestamp
+                };
+
+                entries[currentEditIndex] = entry;
+                
+                if (entry.yahyaReceivedFrom && !buildingNames.includes(entry.yahyaReceivedFrom)) {
+                    buildingNames.push(entry.yahyaReceivedFrom);
+                }
+                if (entry.saddamReceivedFrom && !buildingNames.includes(entry.saddamReceivedFrom)) {
+                    buildingNames.push(entry.saddamReceivedFrom);
+                }
+                
+                saveData();
+                displayEntries();
+                updateSummary();
+                clearForm();
+                showAlert('تم تحديث البيانات بنجاح', 'success');
+                generateSmartInsights();
+            });
+        }
+
+        // حذف إدخال
+        function deleteEntry() {
+            if (currentEditIndex === -1) return;
+            
+            confirmAction('حذف البيانات', 'هل أنت متأكد من حذف هذه البيانات؟ لا يمكن التراجع عن هذا الإجراء.', function() {
+                entries.splice(currentEditIndex, 1);
+                saveData();
+                displayEntries();
+                updateSummary();
+                clearForm();
+                showAlert('تم حذف البيانات بنجاح', 'success');
+                generateSmartInsights();
+            });
+        }
+
+        // تحرير إدخال
+        function editEntry(index) {
+            const entry = entries[index];
+            currentEditIndex = index;
+            
+            document.getElementById('entryDate').value = entry.date;
+            document.getElementById('dayName').value = entry.day;
+            document.getElementById('entryPriority').value = entry.priority || 'normal';
+            document.getElementById('yahyaReceived').value = entry.yahyaReceived || '';
+            document.getElementById('yahyaReceivedFrom').value = entry.yahyaReceivedFrom || '';
+            document.getElementById('yahyaPaidWorkers').value = entry.yahyaPaidWorkers || '';
+            document.getElementById('yahyaExpenses').value = entry.yahyaExpenses || '';
+            document.getElementById('yahyaToSaddam').value = entry.yahyaToSaddam || '';
+            document.getElementById('saddamReceived').value = entry.saddamReceived || '';
+            document.getElementById('saddamReceivedFrom').value = entry.saddamReceivedFrom || '';
+            document.getElementById('saddamPaidWorkers').value = entry.saddamPaidWorkers || '';
+            document.getElementById('saddamExpenses').value = entry.saddamExpenses || '';
+            document.getElementById('saddamToYahya').value = entry.saddamToYahya || '';
+            document.getElementById('notes').value = entry.notes || '';
+            
+            document.getElementById('updateBtn').style.display = 'inline-block';
+            document.getElementById('deleteBtn').style.display = 'inline-block';
+            
+            document.getElementById('dataEntryForm').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // مسح النموذج
+        function clearForm() {
+            document.getElementById('yahyaReceived').value = '';
+            document.getElementById('yahyaReceivedFrom').value = '';
+            document.getElementById('yahyaPaidWorkers').value = '';
+            document.getElementById('yahyaExpenses').value = '';
+            document.getElementById('yahyaToSaddam').value = '';
+            document.getElementById('saddamReceived').value = '';
+            document.getElementById('saddamReceivedFrom').value = '';
+            document.getElementById('saddamPaidWorkers').value = '';
+            document.getElementById('saddamExpenses').value = '';
+            document.getElementById('saddamToYahya').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('entryPriority').value = 'normal';
+            
+            document.getElementById('updateBtn').style.display = 'none';
+            document.getElementById('deleteBtn').style.display = 'none';
+            currentEditIndex = -1;
+            
+            setDefaultDate();
+        }
+
+        // عرض الإدخالات
+        function displayEntries() {
+            const tbody = document.getElementById('entriesTableBody');
+            tbody.innerHTML = '';
+            
+            const sortedEntries = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedEntries.forEach((entry, index) => {
+                const originalIndex = entries.indexOf(entry);
+                const row = tbody.insertRow();
+                
+                const priorityBadge = getPriorityBadge(entry.priority);
+                
+                row.innerHTML = `
+                    <td>${entry.date}</td>
+                    <td>${entry.day}</td>
+                    <td>${priorityBadge}</td>
+                    <td>${formatNumber(entry.yahyaReceived)}</td>
+                    <td>${entry.yahyaReceivedFrom || '-'}</td>
+                    <td>${formatNumber(entry.yahyaPaidWorkers)}</td>
+                    <td>${formatNumber(entry.yahyaExpenses)}</td>
+                    <td>${formatNumber(entry.yahyaToSaddam)}</td>
+                    <td>${formatNumber(entry.saddamReceived)}</td>
+                    <td>${entry.saddamReceivedFrom || '-'}</td>
+                    <td>${formatNumber(entry.saddamPaidWorkers)}</td>
+                    <td>${formatNumber(entry.saddamExpenses)}</td>
+                    <td>${formatNumber(entry.saddamToYahya)}</td>
+                    <td>${entry.notes || '-'}</td>
+                    <td>
+                        <button class="btn btn-warning" style="padding: 5px 10px; font-size: 0.8rem;" onclick="editEntry(${originalIndex})">تعديل</button>
+                    </td>
+                `;
+            });
+        }
+
+        // الحصول على شارة الأولوية
+        function getPriorityBadge(priority) {
+            switch(priority) {
+                case 'high':
+                    return '<span style="background: #ed8936; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">مهم</span>';
+                case 'urgent':
+                    return '<span style="background: #f56565; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">عاجل</span>';
+                default:
+                    return '<span style="background: #4299e1; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem;">عادي</span>';
+            }
+        }
+
+        // البحث في البيانات
+        function searchData() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#entriesTableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        // تحديث الملخص
+        function updateSummary() {
+            let totalYahyaReceived = 0;
+            let totalYahyaPaidWorkers = 0;
+            let totalYahyaExpenses = 0;
+            let totalYahyaToSaddam = 0;
+            let totalSaddamReceived = 0;
+            let totalSaddamPaidWorkers = 0;
+            let totalSaddamExpenses = 0;
+            let totalSaddamToYahya = 0;
+
+            entries.forEach(entry => {
+                totalYahyaReceived += entry.yahyaReceived || 0;
+                totalYahyaPaidWorkers += entry.yahyaPaidWorkers || 0;
+                totalYahyaExpenses += entry.yahyaExpenses || 0;
+                totalYahyaToSaddam += entry.yahyaToSaddam || 0;
+                totalSaddamReceived += entry.saddamReceived || 0;
+                totalSaddamPaidWorkers += entry.saddamPaidWorkers || 0;
+                totalSaddamExpenses += entry.saddamExpenses || 0;
+                totalSaddamToYahya += entry.saddamToYahya || 0;
+            });
+
+            const yahyaBalance = totalYahyaReceived - totalYahyaPaidWorkers - totalYahyaExpenses;
+            const saddamBalance = totalSaddamReceived - totalSaddamPaidWorkers - totalSaddamExpenses;
+            const totalBalance = yahyaBalance + saddamBalance;
+
+            document.getElementById('yahyaBalance').textContent = formatNumber(yahyaBalance);
+            document.getElementById('saddamBalance').textContent = formatNumber(saddamBalance);
+            document.getElementById('totalBalance').textContent = formatNumber(totalBalance);
+
+            const halfTotal = totalBalance / 2;
+            const yahyaShare = halfTotal - yahyaBalance - totalSaddamToYahya + totalYahyaToSaddam;
+            const saddamShare = halfTotal - saddamBalance - totalYahyaToSaddam + totalSaddamToYahya;
+
+            updateShareDisplay('yahya', yahyaShare);
+            updateShareDisplay('saddam', saddamShare);
+        }
+
+        // تحديث عرض النصيب
+        function updateShareDisplay(partner, share) {
+            const shareElement = document.getElementById(`${partner}Share`);
+            const statusElement = document.getElementById(`${partner}ShareStatus`);
+            
+            shareElement.textContent = formatNumber(Math.abs(share));
+            
+            if (share > 0) {
+                shareElement.className = 'amount positive';
+                statusElement.textContent = 'يقبض';
+                statusElement.style.color = '#48bb78';
+            } else if (share < 0) {
+                shareElement.className = 'amount negative';
+                statusElement.textContent = 'يدفع';
+                statusElement.style.color = '#f56565';
+            } else {
+                shareElement.className = 'amount neutral';
+                statusElement.textContent = 'متوازن';
+                statusElement.style.color = '#4299e1';
+            }
+        }
+
+        // حفظ البيانات
+        function saveData() {
+            localStorage.setItem('partnershipEntries', JSON.stringify(entries));
+            localStorage.setItem('buildingNames', JSON.stringify(buildingNames));
+        }
+
+        // عرض التنبيه
+        function showAlert(message, type) {
+            const modal = document.getElementById('alertModal');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            alertMessage.textContent = message;
+            alertMessage.className = `alert alert-${type}`;
+            
+            modal.style.display = 'block';
+            
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 3000);
+        }
+
+        // تأكيد العملية
+        function confirmAction(title, message, callback) {
+            const modal = document.getElementById('confirmModal');
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            
+            document.getElementById('confirmYes').onclick = function() {
+                callback();
+                modal.style.display = 'none';
+            };
+            
+            modal.style.display = 'block';
+        }
+
+        // إغلاق النافذة المنبثقة
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // إعداد الإكمال التلقائي
+        function setupAutoComplete() {
+            setupAutoCompleteForField('yahyaReceivedFrom', 'yahyaReceivedFromSuggestions');
+            setupAutoCompleteForField('saddamReceivedFrom', 'saddamReceivedFromSuggestions');
+        }
+
+        function setupAutoCompleteForField(inputId, suggestionsId) {
+            const input = document.getElementById(inputId);
+            const suggestions = document.getElementById(suggestionsId);
+            
+            input.addEventListener('input', function() {
+                const value = this.value.toLowerCase();
+                suggestions.innerHTML = '';
+                
+                if (value.length > 0) {
+                    const matches = buildingNames.filter(name => 
+                        name.toLowerCase().includes(value)
+                    );
+                    
+                    if (matches.length > 0) {
+                        matches.forEach(match => {
+                            const div = document.createElement('div');
+                            div.className = 'suggestion-item';
+                            div.textContent = match;
+                            div.onclick = () => {
+                                input.value = match;
+                                suggestions.style.display = 'none';
+                            };
+                            suggestions.appendChild(div);
+                        });
+                        suggestions.style.display = 'block';
+                    } else {
+                        suggestions.style.display = 'none';
+                    }
+                } else {
+                    suggestions.style.display = 'none';
+                }
+            });
+            
+            input.addEventListener('blur', function() {
+                setTimeout(() => {
+                    suggestions.style.display = 'none';
+                }, 200);
+            });
+        }
+
+        // تحميل الشعار
+        function loadLogo() {
+            const logoData = localStorage.getItem('companyLogo');
+            if (logoData) {
+                document.getElementById('logoImage').src = logoData;
+                document.getElementById('logoImage').style.display = 'block';
+                document.getElementById('reportLogo').src = logoData;
+                document.getElementById('reportLogo').style.display = 'block';
+            }
+        }
+
+        // رفع الشعار
+        function uploadLogo() {
+            const file = document.getElementById('logoUpload').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const logoData = e.target.result;
+                    localStorage.setItem('companyLogo', logoData);
+                    loadLogo();
+                    showAlert('تم رفع الشعار بنجاح', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // إزالة الشعار
+        function removeLogo() {
+            confirmAction('إزالة الشعار', 'هل أنت متأكد من إزالة الشعار؟', function() {
+                localStorage.removeItem('companyLogo');
+                document.getElementById('logoImage').style.display = 'none';
+                document.getElementById('reportLogo').style.display = 'none';
+                showAlert('تم إزالة الشعار بنجاح', 'success');
+            });
+        }
+
+        // تعيين كلمة المرور
+        function setPassword() {
+            const newPassword = document.getElementById('newPassword').value;
+            
+            if (newPassword.trim() === '') {
+                // إلغاء الحماية
+                localStorage.removeItem('appPassword');
+                localStorage.setItem('isPasswordProtected', 'false');
+                isPasswordProtected = false;
+                appPassword = '';
+                showAlert('تم إلغاء حماية كلمة المرور', 'info');
+            } else {
+                // تعيين كلمة مرور جديدة
+                localStorage.setItem('appPassword', newPassword);
+                localStorage.setItem('isPasswordProtected', 'true');
+                isPasswordProtected = true;
+                appPassword = newPassword;
+                showAlert('تم حفظ كلمة المرور بنجاح', 'success');
+            }
+            
+            document.getElementById('newPassword').value = '';
+        }
+
+        // النسخ الاحتياطي التلقائي
+        function initializeAutoBackup() {
+            if (autoBackupEnabled) {
+                startAutoBackup();
+                updateBackupStatus(true);
+            } else {
+                updateBackupStatus(false);
+            }
+        }
+
+        function startAutoBackup() {
+            if (autoBackupTimer) {
+                clearInterval(autoBackupTimer);
+            }
+            
+            autoBackupTimer = setInterval(() => {
+                createAutoBackup();
+            }, backupInterval * 60 * 1000);
+        }
+
+        function stopAutoBackup() {
+            if (autoBackupTimer) {
+                clearInterval(autoBackupTimer);
+                autoBackupTimer = null;
+            }
+        }
+
+        function toggleAutoBackup() {
+            autoBackupEnabled = document.getElementById('autoBackupEnabled').value === 'true';
+            localStorage.setItem('autoBackupEnabled', autoBackupEnabled);
+            
+            if (autoBackupEnabled) {
+                backupInterval = parseInt(document.getElementById('backupInterval').value) || 30;
+                localStorage.setItem('backupInterval', backupInterval);
+                startAutoBackup();
+                updateBackupStatus(true);
+                showAlert('تم تفعيل النسخ الاحتياطي التلقائي', 'success');
+            } else {
+                stopAutoBackup();
+                updateBackupStatus(false);
+                showAlert('تم إلغاء النسخ الاحتياطي التلقائي', 'info');
+            }
+        }
+
+        function updateBackupStatus(isActive) {
+            const statusElement = document.getElementById('backupStatus');
+            if (isActive) {
+                statusElement.textContent = 'النسخ الاحتياطي: مفعل';
+                statusElement.className = 'backup-status backup-active';
+            } else {
+                statusElement.textContent = 'النسخ الاحتياطي: غير مفعل';
+                statusElement.className = 'backup-status backup-inactive';
+            }
+        }
+
+        function createAutoBackup() {
+            const backupData = {
+                entries: entries,
+                buildingNames: buildingNames,
+                notifications: notifications,
+                timestamp: new Date().toISOString(),
+                type: 'auto'
+            };
+            
+            const backupKey = `backup_auto_${Date.now()}`;
+            localStorage.setItem(backupKey, JSON.stringify(backupData));
+            
+            // الاحتفاظ بآخر 10 نسخ احتياطية فقط
+            const backupKeys = Object.keys(localStorage).filter(key => key.startsWith('backup_auto_'));
+            if (backupKeys.length > 10) {
+                const oldestKey = backupKeys.sort()[0];
+                localStorage.removeItem(oldestKey);
+            }
+            
+            updateLastBackupTime();
+            animateBackupProgress();
+        }
+
+        function createManualBackup() {
+            const backupData = {
+                entries: entries,
+                buildingNames: buildingNames,
+                notifications: notifications,
+                timestamp: new Date().toISOString(),
+                type: 'manual'
+            };
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `نسخة_احتياطية_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            updateLastBackupTime();
+            showAlert('تم إنشاء النسخة الاحتياطية بنجاح', 'success');
+        }
+
+        function updateLastBackupTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString('ar-SA');
+            document.getElementById('lastBackupTime').textContent = `آخر نسخة احتياطية: ${timeString}`;
+            localStorage.setItem('lastBackupTime', now.toISOString());
+        }
+
+        function animateBackupProgress() {
+            const progressBar = document.getElementById('backupProgressBar');
+            progressBar.style.width = '0%';
+            
+            setTimeout(() => {
+                progressBar.style.width = '100%';
+                setTimeout(() => {
+                    progressBar.style.width = '0%';
+                }, 1000);
+            }, 100);
+        }
+
+        // الإشعارات الذكية
+        function checkSmartNotifications(entry) {
+            if (!smartNotificationsEnabled) return;
+            
+            const totalAmount = (entry.yahyaReceived || 0) + (entry.saddamReceived || 0);
+            
+            if (totalAmount > largeAmountThreshold) {
+                addNotification('مبلغ كبير', `تم تسجيل مبلغ كبير: ${formatNumber(totalAmount)}`, 'warning');
+            }
+            
+            if (entry.priority === 'urgent') {
+                addNotification('معاملة عاجلة', `تم تسجيل معاملة عاجلة بتاريخ ${entry.date}`, 'urgent');
+            }
+        }
+
+        function addNotification(title, message, type) {
+            const notification = {
+                id: Date.now(),
+                title: title,
+                message: message,
+                type: type,
+                timestamp: new Date().toISOString(),
+                read: false
+            };
+            
+            notifications.unshift(notification);
+            
+            if (notifications.length > 50) {
+                notifications = notifications.slice(0, 50);
+            }
+            
+            localStorage.setItem('notifications', JSON.stringify(notifications));
+            updateNotificationBadge();
+            displayNotifications();
+        }
+
+        function updateNotificationBadge() {
+            const unreadCount = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notificationBadge');
+            
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function displayNotifications() {
+            const container = document.getElementById('notificationsList');
+            container.innerHTML = '';
+            
+            notifications.forEach(notification => {
+                const div = document.createElement('div');
+                div.className = 'notification-item';
+                div.onclick = () => markAsRead(notification.id);
+                
+                const typeIcon = getNotificationIcon(notification.type);
+                const timeAgo = getTimeAgo(notification.timestamp);
+                
+                div.innerHTML = `
+                    <div class="notification-title">${typeIcon} ${notification.title}</div>
+                    <div class="notification-message">${notification.message}</div>
+                    <div class="notification-time">${timeAgo}</div>
+                `;
+                
+                if (!notification.read) {
+                    div.style.background = '#f0f8ff';
+                    div.style.borderLeft = '4px solid #4299e1';
+                }
+                
+                container.appendChild(div);
+            });
+        }
+
+        function getNotificationIcon(type) {
+            switch(type) {
+                case 'urgent': return '🚨';
+                case 'warning': return '⚠️';
+                case 'success': return '✅';
+                case 'info': return 'ℹ️';
+                default: return '📢';
+            }
+        }
+
+        function getTimeAgo(timestamp) {
+            const now = new Date();
+            const time = new Date(timestamp);
+            const diffInMinutes = Math.floor((now - time) / (1000 * 60));
+            
+            if (diffInMinutes < 1) return 'الآن';
+            if (diffInMinutes < 60) return `منذ ${diffInMinutes} دقيقة`;
+            if (diffInMinutes < 1440) return `منذ ${Math.floor(diffInMinutes / 60)} ساعة`;
+            return `منذ ${Math.floor(diffInMinutes / 1440)} يوم`;
+        }
+
+        function toggleNotifications() {
+            const panel = document.getElementById('notificationsPanel');
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+            } else {
+                panel.style.display = 'block';
+                displayNotifications();
+            }
+        }
+
+        function markAsRead(notificationId) {
+            const notification = notifications.find(n => n.id === notificationId);
+            if (notification) {
+                notification.read = true;
+                localStorage.setItem('notifications', JSON.stringify(notifications));
+                updateNotificationBadge();
+                displayNotifications();
+            }
+        }
+
+        function toggleSmartNotifications() {
+            smartNotificationsEnabled = document.getElementById('smartNotificationsEnabled').value === 'true';
+            localStorage.setItem('smartNotificationsEnabled', smartNotificationsEnabled);
+            
+            if (smartNotificationsEnabled) {
+                largeAmountThreshold = parseInt(document.getElementById('largeAmountThreshold').value) || 10000;
+                localStorage.setItem('largeAmountThreshold', largeAmountThreshold);
+                showAlert('تم تفعيل الإشعارات الذكية', 'success');
+            } else {
+                showAlert('تم إلغاء الإشعارات الذكية', 'info');
+            }
+        }
+
+        function testNotification() {
+            addNotification('اختبار', 'هذا إشعار تجريبي للتأكد من عمل النظام', 'info');
+            showAlert('تم إرسال إشعار تجريبي', 'success');
+        }
+
+        // توليد الرؤى الذكية
+        function generateSmartInsights() {
+            if (entries.length === 0) {
+                document.getElementById('smartInsights').style.display = 'none';
+                return;
+            }
+            
+            const insights = [];
+            const balance = calculateCurrentBalance();
+            
+            if (Math.abs(balance.yahyaShare - balance.saddamShare) > balance.totalBalance * 0.1) {
+                insights.push({
+                    icon: '⚖️',
+                    text: 'يوجد عدم توازن في الحسابات بين الشركاء'
+                });
+            }
+            
+            const recentEntries = entries.slice(-5);
+            const recentTotal = recentEntries.reduce((sum, entry) => 
+                sum + (entry.yahyaReceived || 0) + (entry.saddamReceived || 0), 0);
+            const avgRecent = recentTotal / recentEntries.length;
+            
+            if (avgRecent > 5000) {
+                insights.push({
+                    icon: '📈',
+                    text: 'الإيرادات في تحسن مستمر خلال المعاملات الأخيرة'
+                });
+            }
+            
+            const urgentCount = entries.filter(e => e.priority === 'urgent').length;
+            if (urgentCount > 0) {
+                insights.push({
+                    icon: '🚨',
+                    text: `يوجد ${urgentCount} معاملة عاجلة تحتاج متابعة`
+                });
+            }
+            
+            displaySmartInsights(insights);
+        }
+
+        function displaySmartInsights(insights) {
+            const container = document.getElementById('insightsList');
+            const smartInsightsDiv = document.getElementById('smartInsights');
+            
+            if (insights.length === 0) {
+                smartInsightsDiv.style.display = 'none';
+                return;
+            }
+            
+            container.innerHTML = '';
+            insights.forEach(insight => {
+                const div = document.createElement('div');
+                div.className = 'insight-item';
+                div.innerHTML = `
+                    <span class="insight-icon">${insight.icon}</span>
+                    <span class="insight-text">${insight.text}</span>
+                `;
+                container.appendChild(div);
+            });
+            
+            smartInsightsDiv.style.display = 'block';
+        }
+
+        function calculateCurrentBalance() {
+            let totalYahyaReceived = 0;
+            let totalYahyaPaidWorkers = 0;
+            let totalYahyaExpenses = 0;
+            let totalYahyaToSaddam = 0;
+            let totalSaddamReceived = 0;
+            let totalSaddamPaidWorkers = 0;
+            let totalSaddamExpenses = 0;
+            let totalSaddamToYahya = 0;
+
+            entries.forEach(entry => {
+                totalYahyaReceived += entry.yahyaReceived || 0;
+                totalYahyaPaidWorkers += entry.yahyaPaidWorkers || 0;
+                totalYahyaExpenses += entry.yahyaExpenses || 0;
+                totalYahyaToSaddam += entry.yahyaToSaddam || 0;
+                totalSaddamReceived += entry.saddamReceived || 0;
+                totalSaddamPaidWorkers += entry.saddamPaidWorkers || 0;
+                totalSaddamExpenses += entry.saddamExpenses || 0;
+                totalSaddamToYahya += entry.saddamToYahya || 0;
+            });
+
+            const yahyaBalance = totalYahyaReceived - totalYahyaPaidWorkers - totalYahyaExpenses;
+            const saddamBalance = totalSaddamReceived - totalSaddamPaidWorkers - totalSaddamExpenses;
+            const totalBalance = yahyaBalance + saddamBalance;
+
+            const halfTotal = totalBalance / 2;
+            const yahyaShare = halfTotal - yahyaBalance - totalSaddamToYahya + totalYahyaToSaddam;
+            const saddamShare = halfTotal - saddamBalance - totalYahyaToSaddam + totalSaddamToYahya;
+
+            return {
+                yahyaBalance,
+                saddamBalance,
+                totalBalance,
+                yahyaShare,
+                saddamShare
+            };
+        }
+
+        function loadSettings() {
+            document.getElementById('autoBackupEnabled').value = autoBackupEnabled ? 'true' : 'false';
+            document.getElementById('backupInterval').value = backupInterval;
+            document.getElementById('smartNotificationsEnabled').value = smartNotificationsEnabled ? 'true' : 'false';
+            document.getElementById('largeAmountThreshold').value = largeAmountThreshold;
+            
+            const lastBackupTime = localStorage.getItem('lastBackupTime');
+            if (lastBackupTime) {
+                const timeString = new Date(lastBackupTime).toLocaleString('ar-SA');
+                document.getElementById('lastBackupTime').textContent = `آخر نسخة احتياطية: ${timeString}`;
+            }
+        }
+
+        // إدارة أسماء العمارات
+        function displayBuildingNames() {
+            const container = document.getElementById('buildingNamesList');
+            container.innerHTML = '';
+            
+            buildingNames.forEach((name, index) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 10px; background: white; margin-bottom: 5px; border-radius: 8px;';
+                div.innerHTML = `
+                    <span>${name}</span>
+                    <button class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" onclick="removeBuildingName(${index})">حذف</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addBuildingName() {
+            const name = document.getElementById('newBuildingName').value.trim();
+            if (name && !buildingNames.includes(name)) {
+                buildingNames.push(name);
+                saveData();
+                displayBuildingNames();
+                setupAutoComplete();
+                document.getElementById('newBuildingName').value = '';
+                showAlert('تم إضافة اسم العمارة بنجاح', 'success');
+            } else if (buildingNames.includes(name)) {
+                showAlert('اسم العمارة موجود بالفعل', 'warning');
+            } else {
+                showAlert('يرجى إدخال اسم العمارة', 'warning');
+            }
+        }
+
+        function removeBuildingName(index) {
+            confirmAction('حذف اسم العمارة', `هل أنت متأكد من حذف "${buildingNames[index]}"؟`, function() {
+                buildingNames.splice(index, 1);
+                saveData();
+                displayBuildingNames();
+                setupAutoComplete();
+                showAlert('تم حذف اسم العمارة بنجاح', 'success');
+            });
+        }
+
+        // تصدير واستيراد البيانات
+        function exportData() {
+            const data = {
+                entries: entries,
+                buildingNames: buildingNames,
+                notifications: notifications,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `بيانات_الشراكة_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            showAlert('تم تصدير البيانات بنجاح', 'success');
+        }
+
+        function importData() {
+            const file = document.getElementById('importFile').files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        
+                        if (data.entries && Array.isArray(data.entries)) {
+                            entries = data.entries;
+                        }
+                        if (data.buildingNames && Array.isArray(data.buildingNames)) {
+                            buildingNames = data.buildingNames;
+                        }
+                        if (data.notifications && Array.isArray(data.notifications)) {
+                            notifications = data.notifications;
+                        }
+                        
+                        saveData();
+                        displayEntries();
+                        updateSummary();
+                        displayBuildingNames();
+                        setupAutoComplete();
+                        updateNotificationBadge();
+                        generateSmartInsights();
+                        
+                        showAlert('تم استيراد البيانات بنجاح', 'success');
+                    } catch (error) {
+                        showAlert('خطأ في قراءة الملف. تأكد من صحة الملف', 'danger');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function clearAllData() {
+            confirmAction('مسح جميع البيانات', 'هل أنت متأكد من مسح جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.', function() {
+                entries = [];
+                notifications = [];
+                buildingNames = ['عمارة الأمل', 'عمارة النور', 'عمارة السلام'];
+                
+                saveData();
+                displayEntries();
+                updateSummary();
+                displayBuildingNames();
+                setupAutoComplete();
+                updateNotificationBadge();
+                generateSmartInsights();
+                
+                showAlert('تم مسح جميع البيانات بنجاح', 'success');
+            });
+        }
+
+        // التقارير
+        function updateDateFilters() {
+            const reportType = document.getElementById('reportType').value;
+            
+            document.getElementById('weekFilter').style.display = 'none';
+            document.getElementById('monthFilter').style.display = 'none';
+            document.getElementById('yearFilter').style.display = 'none';
+            document.getElementById('fromDateFilter').style.display = 'none';
+            document.getElementById('toDateFilter').style.display = 'none';
+            
+            switch(reportType) {
+                case 'weekly':
+                    document.getElementById('weekFilter').style.display = 'block';
+                    break;
+                case 'monthly':
+                    document.getElementById('monthFilter').style.display = 'block';
+                    break;
+                case 'yearly':
+                    document.getElementById('yearFilter').style.display = 'block';
+                    break;
+                case 'custom':
+                    document.getElementById('fromDateFilter').style.display = 'block';
+                    document.getElementById('toDateFilter').style.display = 'block';
+                    break;
+            }
+        }
+
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            let filteredEntries = [];
+            let periodText = '';
+
+            switch(reportType) {
+                case 'all':
+                    filteredEntries = [...entries];
+                    periodText = 'تقرير شامل - جميع البيانات';
+                    break;
+                case 'weekly':
+                    const weekInput = document.getElementById('weekInput').value;
+                    if (!weekInput) {
+                        showAlert('يرجى تحديد الأسبوع', 'danger');
+                        return;
+                    }
+                    filteredEntries = filterByWeek(weekInput);
+                    periodText = `تقرير أسبوعي - الأسبوع: ${weekInput}`;
+                    break;
+                case 'monthly':
+                    const monthInput = document.getElementById('monthInput').value;
+                    if (!monthInput) {
+                        showAlert('يرجى تحديد الشهر', 'danger');
+                        return;
+                    }
+                    filteredEntries = filterByMonth(monthInput);
+                    periodText = `تقرير شهري - الشهر: ${monthInput}`;
+                    break;
+                case 'yearly':
+                    const yearInput = document.getElementById('yearInput').value;
+                    if (!yearInput) {
+                        showAlert('يرجى تحديد السنة', 'danger');
+                        return;
+                    }
+                    filteredEntries = filterByYear(yearInput);
+                    periodText = `تقرير سنوي - السنة: ${yearInput}`;
+                    break;
+                case 'custom':
+                    const fromDate = document.getElementById('fromDate').value;
+                    const toDate = document.getElementById('toDate').value;
+                    if (!fromDate || !toDate) {
+                        showAlert('يرجى تحديد تاريخ البداية والنهاية', 'danger');
+                        return;
+                    }
+                    filteredEntries = filterByDateRange(fromDate, toDate);
+                    periodText = `تقرير مخصص - من ${fromDate} إلى ${toDate}`;
+                    break;
+            }
+
+            displayReport(filteredEntries, periodText);
+        }
+
+        function filterByWeek(weekInput) {
+            const [year, week] = weekInput.split('-W');
+            const startDate = getDateOfWeek(year, week);
+            const endDate = new Date(startDate);
+            endDate.setDate(startDate.getDate() + 6);
+            
+            return entries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate >= startDate && entryDate <= endDate;
+            });
+        }
+
+        function filterByMonth(monthInput) {
+            const [year, month] = monthInput.split('-');
+            return entries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getFullYear() == year && (entryDate.getMonth() + 1) == month;
+            });
+        }
+
+        function filterByYear(year) {
+            return entries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate.getFullYear() == year;
+            });
+        }
+
+        function filterByDateRange(fromDate, toDate) {
+            return entries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate >= new Date(fromDate) && entryDate <= new Date(toDate);
+            });
+        }
+
+        function getDateOfWeek(year, week) {
+            const simple = new Date(year, 0, 1 + (week - 1) * 7);
+            const dow = simple.getDay();
+            const ISOweekStart = simple;
+            if (dow <= 4)
+                ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+            else
+                ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+            return ISOweekStart;
+        }
+
+        function displayReport(filteredEntries, periodText) {
+            document.getElementById('reportPeriod').textContent = periodText;
+            document.getElementById('reportDate').textContent = new Date().toLocaleDateString('ar-SA');
+            
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '';
+            
+            const sortedEntries = [...filteredEntries].sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            sortedEntries.forEach(entry => {
+                const row = tbody.insertRow();
+                const priorityBadge = getPriorityBadge(entry.priority);
+                
+                row.innerHTML = `
+                    <td>${entry.date}</td>
+                    <td>${entry.day}</td>
+                    <td>${priorityBadge}</td>
+                    <td>${formatNumber(entry.yahyaReceived)}</td>
+                    <td>${entry.yahyaReceivedFrom || '-'}</td>
+                    <td>${formatNumber(entry.yahyaPaidWorkers)}</td>
+                    <td>${formatNumber(entry.yahyaExpenses)}</td>
+                    <td>${formatNumber(entry.yahyaToSaddam)}</td>
+                    <td>${formatNumber(entry.saddamReceived)}</td>
+                    <td>${entry.saddamReceivedFrom || '-'}</td>
+                    <td>${formatNumber(entry.saddamPaidWorkers)}</td>
+                    <td>${formatNumber(entry.saddamExpenses)}</td>
+                    <td>${formatNumber(entry.saddamToYahya)}</td>
+                    <td>${entry.notes || '-'}</td>
+                `;
+            });
+            
+            // حساب الملخص للتقرير
+            calculateReportSummary(filteredEntries);
+            
+            showAlert('تم إنشاء التقرير بنجاح', 'success');
+        }
+
+        function calculateReportSummary(filteredEntries) {
+            let totalYahyaReceived = 0;
+            let totalYahyaPaidWorkers = 0;
+            let totalYahyaExpenses = 0;
+            let totalYahyaToSaddam = 0;
+            let totalSaddamReceived = 0;
+            let totalSaddamPaidWorkers = 0;
+            let totalSaddamExpenses = 0;
+            let totalSaddamToYahya = 0;
+
+            filteredEntries.forEach(entry => {
+                totalYahyaReceived += entry.yahyaReceived || 0;
+                totalYahyaPaidWorkers += entry.yahyaPaidWorkers || 0;
+                totalYahyaExpenses += entry.yahyaExpenses || 0;
+                totalYahyaToSaddam += entry.yahyaToSaddam || 0;
+                totalSaddamReceived += entry.saddamReceived || 0;
+                totalSaddamPaidWorkers += entry.saddamPaidWorkers || 0;
+                totalSaddamExpenses += entry.saddamExpenses || 0;
+                totalSaddamToYahya += entry.saddamToYahya || 0;
+            });
+
+            const yahyaBalance = totalYahyaReceived - totalYahyaPaidWorkers - totalYahyaExpenses;
+            const saddamBalance = totalSaddamReceived - totalSaddamPaidWorkers - totalSaddamExpenses;
+            const totalBalance = yahyaBalance + saddamBalance;
+
+            document.getElementById('reportYahyaBalance').textContent = formatNumber(yahyaBalance);
+            document.getElementById('reportSaddamBalance').textContent = formatNumber(saddamBalance);
+            document.getElementById('reportTotalBalance').textContent = formatNumber(totalBalance);
+
+            const halfTotal = totalBalance / 2;
+            const yahyaShare = halfTotal - yahyaBalance - totalSaddamToYahya + totalYahyaToSaddam;
+            const saddamShare = halfTotal - saddamBalance - totalYahyaToSaddam + totalSaddamToYahya;
+
+            updateReportShareDisplay('yahya', yahyaShare);
+            updateReportShareDisplay('saddam', saddamShare);
+        }
+
+        function updateReportShareDisplay(partner, share) {
+            const shareElement = document.getElementById(`report${partner.charAt(0).toUpperCase() + partner.slice(1)}Share`);
+            const statusElement = document.getElementById(`report${partner.charAt(0).toUpperCase() + partner.slice(1)}ShareStatus`);
+            
+            shareElement.textContent = formatNumber(Math.abs(share));
+            
+            if (share > 0) {
+                shareElement.className = 'amount positive';
+                statusElement.textContent = 'يقبض';
+                statusElement.style.color = '#48bb78';
+            } else if (share < 0) {
+                shareElement.className = 'amount negative';
+                statusElement.textContent = 'يدفع';
+                statusElement.style.color = '#f56565';
+            } else {
+                shareElement.className = 'amount neutral';
+                statusElement.textContent = 'متوازن';
+                statusElement.style.color = '#4299e1';
+            }
+        }
+
+        // تصدير PDF
+        function exportToPDF() {
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('l', 'mm', 'a4'); // landscape orientation
+                
+                // إعداد الخط العربي إذا كان متوفراً
+                if (arabicFontData && arabicFontName) {
+                    try {
+                        doc.addFileToVFS(`${arabicFontName}.ttf`, arabicFontData);
+                        doc.addFont(`${arabicFontName}.ttf`, arabicFontName, 'normal');
+                        doc.setFont(arabicFontName);
+                    } catch (fontError) {
+                        console.warn('تعذر تحميل الخط العربي، سيتم استخدام الخط الافتراضي');
+                        doc.setFont('helvetica');
+                    }
+                } else {
+                    doc.setFont('helvetica');
+                }
+                
+                doc.setFontSize(16);
+                
+                // العنوان
+                const title = 'تقرير حساب الشراكة';
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const titleWidth = doc.getTextWidth(title);
+                doc.text(title, (pageWidth - titleWidth) / 2, 20);
+                
+                // تاريخ التقرير
+                const reportDate = document.getElementById('reportDate').textContent;
+                const periodText = document.getElementById('reportPeriod').textContent;
+                doc.setFontSize(12);
+                doc.text(`تاريخ التقرير: ${reportDate}`, 20, 35);
+                doc.text(periodText, 20, 45);
+                
+                // إعداد بيانات الجدول
+                const tableData = [];
+                const rows = document.querySelectorAll('#reportTableBody tr');
+                
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    const rowData = [];
+                    cells.forEach(cell => {
+                        // إزالة HTML tags من النص
+                        const text = cell.textContent || cell.innerText || '';
+                        rowData.push(text.trim());
+                    });
+                    tableData.push(rowData);
+                });
+                
+                // رؤوس الجدول
+                const headers = [
+                    'التاريخ', 'اليوم', 'الأولوية', 'قبض يحيى', 'من', 'دفع يحيى للعمال',
+                    'دفع يحيى صرفة', 'المسلم مع صدام من يحيى', 'قبض صدام', 'من',
+                    'دفع صدام للعمال', 'دفع صدام صرفة', 'المسلم مع يحيى من صدام', 'الملاحظات'
+                ];
+                
+                // إنشاء الجدول مع دعم تعدد الصفحات
+                doc.autoTable({
+                    head: [headers],
+                    body: tableData,
+                    startY: 55,
+                    styles: {
+                        fontSize: 8,
+                        cellPadding: 2,
+                        overflow: 'linebreak',
+                        halign: 'center',
+                        font: arabicFontData && arabicFontName ? arabicFontName : 'helvetica'
+                    },
+                    headStyles: {
+                        fillColor: [102, 126, 234],
+                        textColor: 255,
+                        fontSize: 9,
+                        fontStyle: 'bold',
+                        font: arabicFontData && arabicFontName ? arabicFontName : 'helvetica'
+                    },
+                    alternateRowStyles: {
+                        fillColor: [248, 250, 252]
+                    },
+                    margin: { top: 55, right: 10, bottom: 30, left: 10 },
+                    tableWidth: 'auto',
+                    showHead: 'everyPage', // إظهار الرأس في كل صفحة
+                    pageBreak: 'auto', // كسر الصفحة التلقائي
+                    columnStyles: {
+                        0: { cellWidth: 20 }, // التاريخ
+                        1: { cellWidth: 15 }, // اليوم
+                        2: { cellWidth: 15 }, // الأولوية
+                        3: { cellWidth: 20 }, // قبض يحيى
+                        4: { cellWidth: 20 }, // من
+                        5: { cellWidth: 20 }, // دفع يحيى للعمال
+                        6: { cellWidth: 20 }, // دفع يحيى صرفة
+                        7: { cellWidth: 25 }, // المسلم مع صدام من يحيى
+                        8: { cellWidth: 20 }, // قبض صدام
+                        9: { cellWidth: 20 }, // من
+                        10: { cellWidth: 20 }, // دفع صدام للعمال
+                        11: { cellWidth: 20 }, // دفع صدام صرفة
+                        12: { cellWidth: 25 }, // المسلم مع يحيى من صدام
+                        13: { cellWidth: 30 }  // الملاحظات
+                    },
+                    didDrawPage: function (data) {
+                        // إضافة رقم الصفحة
+                        const pageNumber = doc.internal.getNumberOfPages();
+                        const currentPage = data.pageNumber;
+                        doc.setFontSize(10);
+                        doc.text(`صفحة ${currentPage} من ${pageNumber}`, 
+                               doc.internal.pageSize.getWidth() - 30, 
+                               doc.internal.pageSize.getHeight() - 10);
+                    }
+                });
+                
+                // إضافة الملخص في صفحة جديدة
+                doc.addPage();
+                doc.setFontSize(16);
+                const summaryTitle = 'ملخص التقرير';
+                const summaryTitleWidth = doc.getTextWidth(summaryTitle);
+                doc.text(summaryTitle, (pageWidth - summaryTitleWidth) / 2, 30);
+                
+                // بيانات الملخص
+                doc.setFontSize(12);
+                const yahyaBalance = document.getElementById('reportYahyaBalance').textContent;
+                const saddamBalance = document.getElementById('reportSaddamBalance').textContent;
+                const totalBalance = document.getElementById('reportTotalBalance').textContent;
+                const yahyaShare = document.getElementById('reportYahyaShare').textContent;
+                const saddamShare = document.getElementById('reportSaddamShare').textContent;
+                const yahyaStatus = document.getElementById('reportYahyaShareStatus').textContent;
+                const saddamStatus = document.getElementById('reportSaddamShareStatus').textContent;
+                
+                // إنشاء جدول الملخص
+                const summaryData = [
+                    ['البيان', 'المبلغ', 'الحالة'],
+                    ['إجمالي الباقي مع يحيى', yahyaBalance, '-'],
+                    ['إجمالي الباقي مع صدام', saddamBalance, '-'],
+                    ['إجمالي الكل', totalBalance, '-'],
+                    ['نصيب يحيى', yahyaShare, yahyaStatus],
+                    ['نصيب صدام', saddamShare, saddamStatus]
+                ];
+                
+                doc.autoTable({
+                    head: [summaryData[0]],
+                    body: summaryData.slice(1),
+                    startY: 50,
+                    styles: {
+                        fontSize: 11,
+                        cellPadding: 5,
+                        halign: 'center',
+                        font: arabicFontData && arabicFontName ? arabicFontName : 'helvetica'
+                    },
+                    headStyles: {
+                        fillColor: [102, 126, 234],
+                        textColor: 255,
+                        fontSize: 12,
+                        fontStyle: 'bold',
+                        font: arabicFontData && arabicFontName ? arabicFontName : 'helvetica'
+                    },
+                    alternateRowStyles: {
+                        fillColor: [248, 250, 252]
+                    },
+                    margin: { top: 50, right: 50, bottom: 30, left: 50 },
+                    columnStyles: {
+                        0: { cellWidth: 80 },
+                        1: { cellWidth: 60 },
+                        2: { cellWidth: 40 }
+                    }
+                });
+                
+                // إضافة معلومات إضافية
+                const finalY = doc.lastAutoTable.finalY || 50;
+                doc.setFontSize(10);
+                doc.text(`تم إنشاء التقرير في: ${new Date().toLocaleString('ar-SA')}`, 50, finalY + 20);
+                doc.text('نظام حساب الشراكة المتقدم', 50, finalY + 30);
+                
+                // حفظ الملف
+                const fileName = `تقرير_الشراكة_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(fileName);
+                
+                showAlert('تم تصدير التقرير بصيغة PDF بنجاح مع دعم تعدد الصفحات', 'success');
+                
+            } catch (error) {
+                console.error('خطأ في تصدير PDF:', error);
+                showAlert('حدث خطأ أثناء تصدير PDF. تأكد من وجود بيانات في التقرير.', 'danger');
+            }
+        }
+
+        // لقطة الشاشة
+        function takeScreenshot() {
+            showAlert('ميزة لقطة الشاشة تحتاج لمكتبة خارجية. يمكنك استخدام أدوات المتصفح لأخذ لقطة شاشة.', 'info');
+        }
+
+        // طباعة التقرير
+        function printReport() {
+            window.print();
+        }
+
+        // المقارنات
+        function generateComparison() {
+            const period1From = document.getElementById('period1From').value;
+            const period1To = document.getElementById('period1To').value;
+            const period2From = document.getElementById('period2From').value;
+            const period2To = document.getElementById('period2To').value;
+            
+            if (!period1From || !period1To || !period2From || !period2To) {
+                showAlert('يرجى تحديد جميع التواريخ للمقارنة', 'warning');
+                return;
+            }
+            
+            const period1Data = calculatePeriodData(period1From, period1To);
+            const period2Data = calculatePeriodData(period2From, period2To);
+            
+            displayComparison(period1Data, period2Data);
+        }
+
+        function calculatePeriodData(fromDate, toDate) {
+            const filteredEntries = entries.filter(entry => {
+                const entryDate = new Date(entry.date);
+                return entryDate >= new Date(fromDate) && entryDate <= new Date(toDate);
+            });
+            
+            let totalRevenue = 0;
+            let totalExpenses = 0;
+            let yahyaShare = 0;
+            let saddamShare = 0;
+            
+            filteredEntries.forEach(entry => {
+                totalRevenue += (entry.yahyaReceived || 0) + (entry.saddamReceived || 0);
+                totalExpenses += (entry.yahyaPaidWorkers || 0) + (entry.yahyaExpenses || 0) + 
+                               (entry.saddamPaidWorkers || 0) + (entry.saddamExpenses || 0);
+            });
+            
+            const profit = totalRevenue - totalExpenses;
+            yahyaShare = profit / 2;
+            saddamShare = profit / 2;
+            
+            return {
+                revenue: totalRevenue,
+                expenses: totalExpenses,
+                profit: profit,
+                yahyaShare: yahyaShare,
+                saddamShare: saddamShare,
+                transactions: filteredEntries.length
+            };
+        }
+
+        function displayComparison(period1, period2) {
+            document.getElementById('comparisonResults').style.display = 'grid';
+            
+            displayComparisonItem('revenue', period1.revenue, period2.revenue);
+            displayComparisonItem('expenses', period1.expenses, period2.expenses);
+            displayComparisonItem('profit', period1.profit, period2.profit);
+            displayComparisonItem('yahya', period1.yahyaShare, period2.yahyaShare);
+            displayComparisonItem('saddam', period1.saddamShare, period2.saddamShare);
+            displayComparisonItem('transactions', period1.transactions, period2.transactions);
+        }
+
+        function displayComparisonItem(type, value1, value2) {
+            const comparisonElement = document.getElementById(`${type}Comparison`);
+            const changeElement = document.getElementById(`${type}Change`);
+            
+            const difference = value2 - value1;
+            const percentageChange = value1 !== 0 ? ((difference / value1) * 100) : 0;
+            
+            comparisonElement.textContent = formatNumber(value2);
+            
+            if (difference > 0) {
+                changeElement.textContent = `↗ +${formatNumber(difference)} (+${percentageChange.toFixed(1)}%)`;
+                changeElement.className = 'comparison-change change-positive';
+                comparisonElement.className = 'comparison-value positive';
+            } else if (difference < 0) {
+                changeElement.textContent = `↘ ${formatNumber(difference)} (${percentageChange.toFixed(1)}%)`;
+                changeElement.className = 'comparison-change change-negative';
+                comparisonElement.className = 'comparison-value negative';
+            } else {
+                changeElement.textContent = '→ لا يوجد تغيير';
+                changeElement.className = 'comparison-change change-neutral';
+                comparisonElement.className = 'comparison-value neutral';
+            }
+        }
+
+        function exportComparisonPDF() {
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4'); // portrait orientation
+                
+                // إعداد الخط العربي إذا كان متوفراً
+                if (arabicFontData && arabicFontName) {
+                    try {
+                        doc.addFileToVFS(`${arabicFontName}.ttf`, arabicFontData);
+                        doc.addFont(`${arabicFontName}.ttf`, arabicFontName, 'normal');
+                        doc.setFont(arabicFontName);
+                    } catch (fontError) {
+                        console.warn('تعذر تحميل الخط العربي، سيتم استخدام الخط الافتراضي');
+                        doc.setFont('helvetica');
+                    }
+                } else {
+                    doc.setFont('helvetica');
+                }
+                
+                doc.setFontSize(18);
+                
+                // العنوان
+                const title = 'تقرير مقارنة الفترات';
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const titleWidth = doc.getTextWidth(title);
+                doc.text(title, (pageWidth - titleWidth) / 2, 25);
+                
+                // تاريخ التقرير
+                doc.setFontSize(12);
+                const currentDate = new Date().toLocaleDateString('ar-SA');
+                doc.text(`تاريخ التقرير: ${currentDate}`, 20, 40);
+                
+                // الفترات
+                const period1From = document.getElementById('period1From').value;
+                const period1To = document.getElementById('period1To').value;
+                const period2From = document.getElementById('period2From').value;
+                const period2To = document.getElementById('period2To').value;
+                
+                doc.text(`الفترة الأولى: من ${period1From} إلى ${period1To}`, 20, 55);
+                doc.text(`الفترة الثانية: من ${period2From} إلى ${period2To}`, 20, 65);
+                
+                // بيانات المقارنة
+                const comparisonData = [
+                    ['المؤشر', 'الفترة الثانية', 'التغيير'],
+                    ['إجمالي الإيرادات', document.getElementById('revenueComparison').textContent, document.getElementById('revenueChange').textContent],
+                    ['إجمالي المصروفات', document.getElementById('expensesComparison').textContent, document.getElementById('expensesChange').textContent],
+                    ['صافي الربح', document.getElementById('profitComparison').textContent, document.getElementById('profitChange').textContent],
+                    ['نصيب يحيى', document.getElementById('yahyaComparison').textContent, document.getElementById('yahyaChange').textContent],
+                    ['نصيب صدام', document.getElementById('saddamComparison').textContent, document.getElementById('saddamChange').textContent],
+                    ['عدد المعاملات', document.getElementById('transactionsComparison').textContent, document.getElementById('transactionsChange').textContent]
+                ];
+                
+                // إنشاء جدول المقارنة مع دعم تعدد الصفحات
+                doc.autoTable({
+                    head: [comparisonData[0]],
+                    body: comparisonData.slice(1),
+                    startY: 80,
+                    styles: {
+                        fontSize: 11,
+                        cellPadding: 5,
+                        halign: 'center',
+                        font: arabicFontData && arabicFontName ? arabicFontName : 'helvetica'
+                    },
+                    headStyles: {
+                        fillColor: [102, 126, 234],
+                        textColor: 255,
+                        fontSize: 12,
+                        fontStyle: 'bold',
+                        font: arabicFontData && arabicFontName ? arabicFontName : 'helvetica'
+                    },
+                    alternateRowStyles: {
+                        fillColor: [248, 250, 252]
+                    },
+                    margin: { top: 80, right: 20, bottom: 30, left: 20 },
+                    showHead: 'everyPage',
+                    pageBreak: 'auto',
+                    columnStyles: {
+                        0: { cellWidth: 60 },
+                        1: { cellWidth: 50 },
+                        2: { cellWidth: 70 }
+                    },
+                    didDrawPage: function (data) {
+                        // إضافة رقم الصفحة
+                        const pageNumber = doc.internal.getNumberOfPages();
+                        const currentPage = data.pageNumber;
+                        doc.setFontSize(10);
+                        doc.text(`صفحة ${currentPage} من ${pageNumber}`, 
+                               doc.internal.pageSize.getWidth() - 30, 
+                               doc.internal.pageSize.getHeight() - 10);
+                    }
+                });
+                
+                // إضافة ملاحظة
+                const finalY = doc.lastAutoTable.finalY || 80;
+                doc.setFontSize(10);
+                doc.text('ملاحظة: الأرقام الموجبة تشير إلى زيادة، والسالبة تشير إلى نقصان', 20, finalY + 20);
+                doc.text(`تم إنشاء التقرير في: ${new Date().toLocaleString('ar-SA')}`, 20, finalY + 30);
+                doc.text('نظام حساب الشراكة المتقدم', 20, finalY + 40);
+                
+                // حفظ الملف
+                const fileName = `مقارنة_الفترات_${new Date().toISOString().split('T')[0]}.pdf`;
+                doc.save(fileName);
+                
+                showAlert('تم تصدير تقرير المقارنة بصيغة PDF بنجاح مع دعم الخط العربي', 'success');
+                
+            } catch (error) {
+                console.error('خطأ في تصدير PDF:', error);
+                showAlert('حدث خطأ أثناء تصدير PDF. تأكد من إنشاء المقارنة أولاً.', 'danger');
+            }
+        }
+
+        // إعدادات الخط والمظهر
+        function changeFontFamily() {
+            const fontFamily = document.getElementById('fontFamily').value;
+            document.body.style.fontFamily = `'${fontFamily}', Arial, sans-serif`;
+            localStorage.setItem('selectedFontFamily', fontFamily);
+            showAlert('تم تغيير نوع الخط بنجاح', 'success');
+        }
+
+        function changeFontSize() {
+            const fontSize = document.getElementById('fontSize').value;
+            document.body.style.fontSize = fontSize;
+            localStorage.setItem('selectedFontSize', fontSize);
+            showAlert('تم تغيير حجم الخط بنجاح', 'success');
+        }
+
+        function changeFontWeight() {
+            const fontWeight = document.getElementById('fontWeight').value;
+            document.body.style.fontWeight = fontWeight;
+            localStorage.setItem('selectedFontWeight', fontWeight);
+            showAlert('تم تغيير سُمك الخط بنجاح', 'success');
+        }
+
+        function resetFontSettings() {
+            document.body.style.fontFamily = "'Cairo', Arial, sans-serif";
+            document.body.style.fontSize = '16px';
+            document.body.style.fontWeight = '400';
+            
+            document.getElementById('fontFamily').value = 'Cairo';
+            document.getElementById('fontSize').value = '16px';
+            document.getElementById('fontWeight').value = '400';
+            
+            localStorage.removeItem('selectedFontFamily');
+            localStorage.removeItem('selectedFontSize');
+            localStorage.removeItem('selectedFontWeight');
+            
+            showAlert('تم إعادة تعيين إعدادات الخط للافتراضي', 'success');
+        }
+
+        function loadFontSettings() {
+            const savedFontFamily = localStorage.getItem('selectedFontFamily');
+            const savedFontSize = localStorage.getItem('selectedFontSize');
+            const savedFontWeight = localStorage.getItem('selectedFontWeight');
+            
+            if (savedFontFamily) {
+                document.getElementById('fontFamily').value = savedFontFamily;
+                document.body.style.fontFamily = `'${savedFontFamily}', Arial, sans-serif`;
+            }
+            
+            if (savedFontSize) {
+                document.getElementById('fontSize').value = savedFontSize;
+                document.body.style.fontSize = savedFontSize;
+            }
+            
+            if (savedFontWeight) {
+                document.getElementById('fontWeight').value = savedFontWeight;
+                document.body.style.fontWeight = savedFontWeight;
+            }
+        }
+
+        // دوال إدارة الخط العربي لملفات PDF
+        function uploadArabicFont() {
+            const file = document.getElementById('arabicFontUpload').files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                    showAlert('حجم الملف كبير جداً. يرجى اختيار ملف أصغر من 5 ميجابايت', 'warning');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const fontData = e.target.result.split(',')[1]; // إزالة data:font/ttf;base64,
+                        const fontName = file.name.replace(/\.[^/.]+$/, ""); // إزالة الامتداد
+                        
+                        // حفظ بيانات الخط
+                        localStorage.setItem('arabicFontData', fontData);
+                        localStorage.setItem('arabicFontName', fontName);
+                        
+                        // تحديث المتغيرات العامة
+                        arabicFontData = fontData;
+                        arabicFontName = fontName;
+                        
+                        // تحديث واجهة المستخدم
+                        updateArabicFontInfo();
+                        
+                        showAlert('تم رفع الخط العربي بنجاح! سيتم استخدامه في ملفات PDF', 'success');
+                        
+                    } catch (error) {
+                        console.error('خطأ في رفع الخط:', error);
+                        showAlert('حدث خطأ أثناء رفع الخط. تأكد من صحة الملف', 'danger');
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeArabicFont() {
+            confirmAction('إزالة الخط العربي', 'هل أنت متأكد من إزالة الخط العربي؟ سيتم استخدام الخط الافتراضي في ملفات PDF.', function() {
+                localStorage.removeItem('arabicFontData');
+                localStorage.removeItem('arabicFontName');
+                
+                arabicFontData = null;
+                arabicFontName = null;
+                
+                updateArabicFontInfo();
+                showAlert('تم إزالة الخط العربي بنجاح', 'success');
+            });
+        }
+
+        function loadArabicFontInfo() {
+            updateArabicFontInfo();
+        }
+
+        function updateArabicFontInfo() {
+            const fontInfo = document.getElementById('currentFontInfo');
+            const fontNameSpan = document.getElementById('currentFontName');
+            const removeBtn = document.getElementById('removeFontBtn');
+            
+            if (arabicFontData && arabicFontName) {
+                fontInfo.style.display = 'block';
+                fontNameSpan.textContent = arabicFontName;
+                removeBtn.style.display = 'inline-block';
+            } else {
+                fontInfo.style.display = 'none';
+                removeBtn.style.display = 'none';
+            }
+        }
+
+        // إغلاق النوافذ المنبثقة عند النقر خارجها
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // إغلاق لوحة الإشعارات عند النقر خارجها
+            const notificationsPanel = document.getElementById('notificationsPanel');
+            if (!notificationsPanel.contains(event.target) && !event.target.classList.contains('notifications-btn')) {
+                notificationsPanel.style.display = 'none';
+            }
+        };
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96d8fad0559df9db',t:'MTc1NDkyODM4MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
